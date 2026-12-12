@@ -256,7 +256,7 @@ druid.service=druid/middleManager
 druid.plaintextPort=8091
 druid.emitter.prometheus.port=9091
 druid.worker.capacity=1
-druid.indexer.runner.javaOptsArray=["-Xmx512m","-XX:MaxDirectMemorySize=512m","-Duser.timezone=UTC","-Dfile.encoding=UTF-8","-Djava.util.logging.manager=org.apache.logging.log4j.jul.LogManager","-Ddruid.sql.calcite.runtimeCodeGeneration=false","-Dguice_bytecode_gen_option=DISABLED","-DfakeSpecialize=true"$PEON_AGENT_OPT]
+druid.indexer.runner.javaOptsArray=["-Xmx512m","-XX:MaxDirectMemorySize=512m","-Duser.timezone=UTC","-Dfile.encoding=UTF-8","-Djava.util.logging.manager=org.apache.logging.log4j.jul.LogManager","-Ddruid.sql.calcite.runtimeCodeGeneration=false","-Ddruid.validation.reflectionAccessor=true","-Dguice_bytecode_gen_option=DISABLED","-DfakeSpecialize=true"$PEON_AGENT_OPT]
 druid.indexer.task.baseTaskDir=$VAR/task
 druid.indexer.fork.property.druid.processing.buffer.sizeBytes=25000000
 druid.indexer.fork.property.druid.processing.numMergeBuffers=2
@@ -325,6 +325,7 @@ start_service() {
       -Djava.util.logging.manager=org.apache.logging.log4j.jul.LogManager \
       -Ddruid.node.type="$service" \
       -Ddruid.sql.calcite.runtimeCodeGeneration=false \
+      -Ddruid.validation.reflectionAccessor=true \
       -Dguice_bytecode_gen_option=DISABLED \
       -DfakeSpecialize=true \
       --add-exports=java.base/jdk.internal.misc=ALL-UNNAMED \

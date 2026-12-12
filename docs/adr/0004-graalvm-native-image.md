@@ -30,11 +30,15 @@ list covers JDK classes Jackson instantiates, and the metadata GraalVM publishes
 callbacks and the bundled `libjnidispatch.so` that JNA needs, plus the dynamic proxies for the libc and libudev
 interfaces OSHI loads.
 
-Two code changes make this possible, both neutral on a JVM:
+Three code changes make this possible, all neutral on a JVM:
 
 - `PropertiesModule` also searches the directories on `java.class.path` for `common.runtime.properties` and
   `runtime.properties`. The JVM's system class loader already serves those directories, so this only matters in the
   native image, where the shim passes the `-cp` value as `java.class.path`.
+- `ConfigModule` configures Hibernate Validator to use `AccessorFactory.reflection()` instead of its default
+  `ClassFileAccessorFactory` when running inside a native image (or with `druid.validation.reflectionAccessor=true`).
+  Hibernate Validator 9.2+ defaults on JDK 24+ to generating hidden accessor classes at run time
+  (`$$HibernateAccessor`), which a native image forbids.
 - Calcite normally generates Java code with Janino while planning (metadata handlers) and while executing Bindable
   plans, which answer `sys` and `INFORMATION_SCHEMA` queries. A native image cannot define classes at run time, so
   when `RuntimeCodeGeneration.isAvailable()` is false (inside a native image, or with
@@ -105,7 +109,7 @@ deployment service; the default is the native image.
 - The image cannot be built on a developer machine with 16 GB of memory. The `Native image` workflow is filtered to
   the files of the native build, so it is not a required check; a change elsewhere that breaks the native image shows
   up in the next release build, or in a manual run of the workflow.
-- Upstream syncs: keep the two code changes, re-check `distribution/docker/native/*` against changes to `druid.sh`,
+- Upstream syncs: keep the three code changes, re-check `distribution/docker/native/*` against changes to `druid.sh`,
   `peon.sh`, `ForkingTaskRunner` and `bin/run-java`, and rebuild the image; new reflection in upstream code is picked
   up automatically by the class path scan and the trace, but new libraries that load classes by name may need an entry
   in the `--reflect-package` list of the Dockerfile.
