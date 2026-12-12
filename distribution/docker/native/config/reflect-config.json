@@ -56,6 +56,8 @@
   {"name":"sun.misc.Unsafe","allDeclaredFields":true,"allDeclaredMethods":true},
   {"name":"com.sun.management.internal.OperatingSystemImpl","allPublicMethods":true},
   {"name":"org.apache.calcite.rel.metadata.BuiltInMetadata$RowCount$Handler"},
+  {"name":"org.hibernate.accessor.AccessorFactory","methods":[{"name":"reflection","parameterTypes":[]}]},
+  {"name":"org.hibernate.validator.internal.engine.ConfigurationImpl","methods":[{"name":"accessorFactory","parameterTypes":["org.hibernate.accessor.AccessorFactory"]}]},
   {"name":"net.jpountz.lz4.LZ4JavaSafeCompressor","allDeclaredConstructors":true,"allDeclaredFields":true,"allPublicFields":true},
   {"name":"net.jpountz.lz4.LZ4JavaSafeSafeDecompressor","allDeclaredConstructors":true,"allDeclaredFields":true,"allPublicFields":true},
   {"name":"net.jpountz.lz4.LZ4JavaSafeFastDecompressor","allDeclaredConstructors":true,"allDeclaredFields":true,"allPublicFields":true},

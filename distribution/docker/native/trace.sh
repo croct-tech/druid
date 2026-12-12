@@ -256,7 +256,7 @@ druid.service=druid/middleManager
 druid.plaintextPort=8091
 druid.emitter.prometheus.port=9091
 druid.worker.capacity=1
-druid.indexer.runner.javaOptsArray=["-Xmx512m","-XX:MaxDirectMemorySize=512m","-Duser.timezone=UTC","-Dfile.encoding=UTF-8","-Djava.util.logging.manager=org.apache.logging.log4j.jul.LogManager","-Ddruid.sql.calcite.runtimeCodeGeneration=false","-Dguice_bytecode_gen_option=DISABLED","-DfakeSpecialize=true"$PEON_AGENT_OPT]
+druid.indexer.runner.javaOptsArray=["-Xmx512m","-XX:MaxDirectMemorySize=512m","-Duser.timezone=UTC","-Dfile.encoding=UTF-8","-Djava.util.logging.manager=org.apache.logging.log4j.jul.LogManager","-Ddruid.sql.calcite.runtimeCodeGeneration=false","-Ddruid.validation.reflectionAccessor=true","-Dguice_bytecode_gen_option=DISABLED","-DfakeSpecialize=true"$PEON_AGENT_OPT]
 druid.indexer.task.baseTaskDir=$VAR/task
 druid.indexer.fork.property.druid.processing.buffer.sizeBytes=25000000
 druid.indexer.fork.property.druid.processing.numMergeBuffers=2
@@ -325,6 +325,7 @@ start_service() {
       -Djava.util.logging.manager=org.apache.logging.log4j.jul.LogManager \
       -Ddruid.node.type="$service" \
       -Ddruid.sql.calcite.runtimeCodeGeneration=false \
+      -Ddruid.validation.reflectionAccessor=true \
       -Dguice_bytecode_gen_option=DISABLED \
       -DfakeSpecialize=true \
       --add-exports=java.base/jdk.internal.misc=ALL-UNNAMED \
@@ -639,7 +640,7 @@ api "msq: statement api async" POST "$BROKER/druid/v2/sql/statements" '{"query":
 
 submit_task "compaction task" '{"type":"compact","dataSource":"trace","ioConfig":{"type":"compact","inputSpec":{"type":"interval","interval":"2015-09-12/2015-09-13"}},"tuningConfig":{"type":"index_parallel","partitionsSpec":{"type":"dynamic"},"maxNumConcurrentSubTasks":1}}' > /dev/null || true
 
-api "coordinator: mark unused" DELETE "$COORDINATOR/druid/coordinator/v1/datasources/trace_indexer" > /dev/null
+api "overlord: mark unused" DELETE "$COORDINATOR/druid/indexer/v1/datasources/trace_indexer" > /dev/null
 sleep 5
 submit_task "kill task" '{"type":"kill","dataSource":"trace_indexer","interval":"1000-01-01/3000-01-01"}' > /dev/null || true
 
@@ -732,7 +733,7 @@ api "indexer: tasks" GET "$INDEXER/druid/worker/v1/tasks" > /dev/null
 for port in 9081 9082 9083 9091 9092 9888; do
   api "prometheus: metrics on $port" GET "http://localhost:$port/metrics" > /dev/null
 done
-api "coordinator: drop datasource" DELETE "$COORDINATOR/druid/coordinator/v1/datasources/trace_msq" > /dev/null
+api "overlord: drop datasource" DELETE "$COORDINATOR/druid/indexer/v1/datasources/trace_msq" > /dev/null
 
 # Let periodic work (metrics emission, compaction scheduling, segment balancing) run once more.
 sleep 20

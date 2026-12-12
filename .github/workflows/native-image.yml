@@ -24,6 +24,7 @@ on:
     paths:
       - ".github/workflows/native-image.yml"
       - "distribution/docker/**"
+      - "processing/src/main/java/org/apache/druid/guice/ConfigModule.java"
       - "processing/src/main/java/org/apache/druid/guice/PropertiesModule.java"
       - "sql/src/main/java/org/apache/calcite/**"
       - "sql/src/main/java/org/apache/druid/sql/calcite/planner/**"
